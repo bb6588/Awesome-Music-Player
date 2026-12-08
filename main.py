@@ -2,16 +2,21 @@ import os
 import sys
 # This formatting is not beautiful but we need to add dll directory before
 # importing mpv for this to work on windows. Unix should be fine.
-os.add_dll_directory(os.path.dirname(os.path.abspath(__file__)))
+if os.name == "nt":
+    os.add_dll_directory(os.path.dirname(os.path.abspath(__file__)))
 script_dir = os.path.dirname(os.path.abspath(__file__))
 os.environ["PATH"] = script_dir + os.pathsep + os.environ["PATH"]
 
 import mpv
 from PySide6.QtCore import Qt
-from PySide6.QtWidgets import QApplication, QMainWindow
+from PySide6.QtWidgets import QApplication, QMainWindow, QFileDialog, QInputDialog
 
 # Import main window from the compiled Qt Designer ui file
 from UI.ui_main import Ui_MainWindow
+
+sys.path.insert(0, "code")
+
+from playback import load_media, pause_play, skip_forward, skip_backward, set_speed
 
 
 class MainWindow(QMainWindow):
@@ -22,24 +27,59 @@ class MainWindow(QMainWindow):
         self.ui = Ui_MainWindow()
         self.ui.setupUi(self)
 
-        # This will let mpv render to the video widget instead of making a new window
-        self.ui.video_widget.setAttribute(Qt.WA_DontCreateNativeAncestors)
-        self.ui.video_widget.setAttribute(Qt.WA_NativeWindow)
+        if hasattr(self.ui, "video_widget") and sys.platform != "darwin":
+            self.ui.video_widget.setAttribute(Qt.WA_DontCreateNativeAncestors)
+            self.ui.video_widget.setAttribute(Qt.WA_NativeWindow)
 
-        # Setup mpv player
-        self.player = mpv.MPV(
-            wid=str(int(self.ui.video_widget.winId())),
-            vo="gpu",
-            keep_open="yes",
-            hr_seek="yes",
-            audio_pitch_correction="yes",
-        )
+            self.player = mpv.MPV(
+                wid=str(int(self.ui.video_widget.winId())),
+                vo="gpu",
+                keep_open="yes",
+                hr_seek="yes",
+                audio_pitch_correction="yes",
+            )
+        else:
+            # Audio-only fallback for testing
+            self.player = mpv.MPV(
+                vo="null",
+                keep_open="yes",
+                hr_seek="yes",
+                audio_pitch_correction="yes",
+            )
 
         # Still need to make the loop widget, will make its own separate file and import at the top
         # Still working on it, it'll basically be like my drawing. User will input start and end markers
         # (I assumed alphabetical for now) and a speed multiplier. And then towards the bottom we can have a repeat single and repeat all button
 
         # This is also where we'd connect buttons to functions; you can add stuff as you write to test, or I can add.
+        self.ui.actionFrom_Computer.triggered.connect(self.open_file)
+        self.ui.pause_play.clicked.connect(self.toggle_playback)
+        self.ui.skipforwardbutton.clicked.connect(self.forward)
+        self.ui.skipbackwardbutton.clicked.connect(self.backward)
+        self.ui.change_playback_speed.clicked.connect(self.change_speed)
+
+    
+    def open_file(self):
+        file_path, selected_filter = QFileDialog.getOpenFileName(self)
+
+        if file_path != "":
+            load_media(self.player, file_path)
+
+    def toggle_playback(self):
+        pause_play(self.player)
+
+    def forward(self):
+        skip_forward(self.player, 5)
+
+    def backward(self):
+        skip_backward(self.player, 5)
+
+    def change_speed(self):
+        speed, accepted = QInputDialog.getDouble(
+            self, "Playback Speed", "Speed:", 
+            self.player.speed, 0.25, 2.0, 2, step=0.25
+        )
+        if accepted: set_speed(self.player, speed)
 
     def closeEvent(self, event):
         self.player.terminate()
