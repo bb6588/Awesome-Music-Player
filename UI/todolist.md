@@ -23,3 +23,6 @@ TO-DO LIST:
 
 --- Metronome, pause button (unicode currently displays as emoji), full screen, queue, countin button.
 ---- play button unicode defaults to an emoji when I run program
+
+# Tests
+- I feel like you can generally tell if things are working by running the program and testing, maybe some flat checks for if video playback works right or anything that gets tedious. 
