@@ -16,7 +16,7 @@ from PySide6.QtGui import (QAction, QBrush, QColor, QConicalGradient,
     QIcon, QImage, QKeySequence, QLinearGradient,
     QPainter, QPalette, QPixmap, QRadialGradient,
     QTransform)
-from PySide6.QtWidgets import (QApplication, QDockWidget, QGridLayout, QHBoxLayout,
+from PySide6.QtWidgets import (QApplication, QDockWidget, QHBoxLayout, QLabel,
     QMainWindow, QMenu, QMenuBar, QPushButton,
     QScrollArea, QSizePolicy, QSlider, QSpacerItem,
     QStatusBar, QToolButton, QVBoxLayout, QWidget)
@@ -41,73 +41,119 @@ class Ui_MainWindow(object):
         self.centralwidget = QWidget(MainWindow)
         self.centralwidget.setObjectName(u"centralwidget")
         self.verticalLayout = QVBoxLayout(self.centralwidget)
+        self.verticalLayout.setSpacing(0)
         self.verticalLayout.setObjectName(u"verticalLayout")
-        self.scroll_bar = QWidget(self.centralwidget)
-        self.scroll_bar.setObjectName(u"scroll_bar")
-        self.gridLayout_2 = QGridLayout(self.scroll_bar)
-        self.gridLayout_2.setObjectName(u"gridLayout_2")
-        self.timeline = QWidget(self.scroll_bar)
+        self.verticalLayout.setContentsMargins(0, 0, 0, 0)
+        self.video_widget = QWidget(self.centralwidget)
+        self.video_widget.setObjectName(u"video_widget")
+        sizePolicy = QSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
+        sizePolicy.setHorizontalStretch(0)
+        sizePolicy.setVerticalStretch(1)
+        sizePolicy.setHeightForWidth(self.video_widget.sizePolicy().hasHeightForWidth())
+        self.video_widget.setSizePolicy(sizePolicy)
+        self.video_widget.setMinimumSize(QSize(320, 180))
+        self.video_widget.setAutoFillBackground(False)
+        self.video_widget.setStyleSheet(u"background-color:rgb(13, 13, 13)")
+        self.horizontalLayout_2 = QHBoxLayout(self.video_widget)
+        self.horizontalLayout_2.setObjectName(u"horizontalLayout_2")
+        self.label = QLabel(self.video_widget)
+        self.label.setObjectName(u"label")
+        self.label.setStyleSheet(u"color: rgb(241, 241, 241);\n"
+"font-size: 16px;\n"
+"background-color: transparent")
+
+        self.horizontalLayout_2.addWidget(self.label, 0, Qt.AlignmentFlag.AlignHCenter)
+
+
+        self.verticalLayout.addWidget(self.video_widget)
+
+        self.containerformain = QWidget(self.centralwidget)
+        self.containerformain.setObjectName(u"containerformain")
+        sizePolicy1 = QSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Maximum)
+        sizePolicy1.setHorizontalStretch(0)
+        sizePolicy1.setVerticalStretch(0)
+        sizePolicy1.setHeightForWidth(self.containerformain.sizePolicy().hasHeightForWidth())
+        self.containerformain.setSizePolicy(sizePolicy1)
+        self.verticalLayout_3 = QVBoxLayout(self.containerformain)
+        self.verticalLayout_3.setSpacing(2)
+        self.verticalLayout_3.setObjectName(u"verticalLayout_3")
+        self.verticalLayout_3.setContentsMargins(6, 2, 6, 4)
+        self.timeline = QWidget(self.containerformain)
         self.timeline.setObjectName(u"timeline")
+        sizePolicy2 = QSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Fixed)
+        sizePolicy2.setHorizontalStretch(0)
+        sizePolicy2.setVerticalStretch(0)
+        sizePolicy2.setHeightForWidth(self.timeline.sizePolicy().hasHeightForWidth())
+        self.timeline.setSizePolicy(sizePolicy2)
+        self.timelineLayout = QHBoxLayout(self.timeline)
+        self.timelineLayout.setObjectName(u"timelineLayout")
+        self.timelineLayout.setContentsMargins(0, 0, 0, 0)
         self.horizontalSlider = QSlider(self.timeline)
         self.horizontalSlider.setObjectName(u"horizontalSlider")
-        self.horizontalSlider.setGeometry(QRect(0, 0, 881, 16))
         self.horizontalSlider.setOrientation(Qt.Orientation.Horizontal)
 
-        self.gridLayout_2.addWidget(self.timeline, 0, 0, 1, 5)
+        self.timelineLayout.addWidget(self.horizontalSlider)
 
 
-        self.verticalLayout.addWidget(self.scroll_bar)
+        self.verticalLayout_3.addWidget(self.timeline)
 
-        self.playbackcontrols = QWidget(self.centralwidget)
+        self.playbackcontrols = QWidget(self.containerformain)
         self.playbackcontrols.setObjectName(u"playbackcontrols")
-        self.gridLayout = QGridLayout(self.playbackcontrols)
+        sizePolicy2.setHeightForWidth(self.playbackcontrols.sizePolicy().hasHeightForWidth())
+        self.playbackcontrols.setSizePolicy(sizePolicy2)
+        self.gridLayout = QHBoxLayout(self.playbackcontrols)
         self.gridLayout.setObjectName(u"gridLayout")
-        self.horizontalSpacer_2 = QSpacerItem(79, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
+        self.gridLayout.setContentsMargins(0, 0, 0, 0)
+        self.horizontalSpacer_3 = QSpacerItem(40, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
 
-        self.gridLayout.addItem(self.horizontalSpacer_2, 0, 6, 1, 1)
+        self.gridLayout.addItem(self.horizontalSpacer_3)
 
         self.skipbackwardbutton = QToolButton(self.playbackcontrols)
         self.skipbackwardbutton.setObjectName(u"skipbackwardbutton")
 
-        self.gridLayout.addWidget(self.skipbackwardbutton, 0, 2, 1, 1)
+        self.gridLayout.addWidget(self.skipbackwardbutton)
 
-        self.set_volume = QToolButton(self.playbackcontrols)
-        self.set_volume.setObjectName(u"set_volume")
+        self.pause_play = QToolButton(self.playbackcontrols)
+        self.pause_play.setObjectName(u"pause_play")
+        self.pause_play.setStyleSheet(u"font: 14pt ")
+        self.pause_play.setCheckable(True)
 
-        self.gridLayout.addWidget(self.set_volume, 0, 7, 1, 1)
-
-        self.change_playback_speed = QToolButton(self.playbackcontrols)
-        self.change_playback_speed.setObjectName(u"change_playback_speed")
-
-        self.gridLayout.addWidget(self.change_playback_speed, 0, 5, 1, 1)
+        self.gridLayout.addWidget(self.pause_play)
 
         self.skipforwardbutton = QToolButton(self.playbackcontrols)
         self.skipforwardbutton.setObjectName(u"skipforwardbutton")
 
-        self.gridLayout.addWidget(self.skipforwardbutton, 0, 4, 1, 1)
+        self.gridLayout.addWidget(self.skipforwardbutton)
+
+        self.change_playback_speed = QToolButton(self.playbackcontrols)
+        self.change_playback_speed.setObjectName(u"change_playback_speed")
+
+        self.gridLayout.addWidget(self.change_playback_speed)
+
+        self.horizontalSpacer_2 = QSpacerItem(40, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
+
+        self.gridLayout.addItem(self.horizontalSpacer_2)
+
+        self.set_volume = QToolButton(self.playbackcontrols)
+        self.set_volume.setObjectName(u"set_volume")
+
+        self.gridLayout.addWidget(self.set_volume)
 
         self.open_loop_queue = QToolButton(self.playbackcontrols)
         self.open_loop_queue.setObjectName(u"open_loop_queue")
 
-        self.gridLayout.addWidget(self.open_loop_queue, 0, 9, 1, 1)
-
-        self.pause_play = QToolButton(self.playbackcontrols)
-        self.pause_play.setObjectName(u"pause_play")
-        self.pause_play.setStyleSheet(u"font: 14pt \"Comic Sans MS\";")
-
-        self.gridLayout.addWidget(self.pause_play, 0, 3, 1, 1)
+        self.gridLayout.addWidget(self.open_loop_queue)
 
         self.fullscreen = QToolButton(self.playbackcontrols)
         self.fullscreen.setObjectName(u"fullscreen")
 
-        self.gridLayout.addWidget(self.fullscreen, 0, 10, 1, 1)
-
-        self.horizontalSpacer_3 = QSpacerItem(241, 28, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
-
-        self.gridLayout.addItem(self.horizontalSpacer_3, 0, 1, 1, 1)
+        self.gridLayout.addWidget(self.fullscreen)
 
 
-        self.verticalLayout.addWidget(self.playbackcontrols)
+        self.verticalLayout_3.addWidget(self.playbackcontrols)
+
+
+        self.verticalLayout.addWidget(self.containerformain)
 
         MainWindow.setCentralWidget(self.centralwidget)
         self.menu_bar = QMenuBar(MainWindow)
@@ -128,6 +174,7 @@ class Ui_MainWindow(object):
         MainWindow.setStatusBar(self.statusbar)
         self.queue_panel = QDockWidget(MainWindow)
         self.queue_panel.setObjectName(u"queue_panel")
+        self.queue_panel.setMinimumSize(QSize(148, 100))
         self.dockWidgetContents = QWidget()
         self.dockWidgetContents.setObjectName(u"dockWidgetContents")
         self.horizontalLayout = QHBoxLayout(self.dockWidgetContents)
@@ -180,12 +227,13 @@ class Ui_MainWindow(object):
         self.actionHide_playback_bar_after_seconds.setText(QCoreApplication.translate("MainWindow", u"Hide playback bar after _ seconds", None))
         self.actionAuto_detect_BPM.setText(QCoreApplication.translate("MainWindow", u"Input BPM Manually", None))
         self.actionDetect_and_set_BPM.setText(QCoreApplication.translate("MainWindow", u"Detect and set BPM", None))
+        self.label.setText(QCoreApplication.translate("MainWindow", u"No media loaded yet.", None))
         self.skipbackwardbutton.setText(QCoreApplication.translate("MainWindow", u"<<", None))
-        self.set_volume.setText(QCoreApplication.translate("MainWindow", u"vol", None))
-        self.change_playback_speed.setText(QCoreApplication.translate("MainWindow", u"Speed", None))
-        self.skipforwardbutton.setText(QCoreApplication.translate("MainWindow", u">>", None))
-        self.open_loop_queue.setText(QCoreApplication.translate("MainWindow", u"q", None))
         self.pause_play.setText(QCoreApplication.translate("MainWindow", u"\u25b6", None))
+        self.skipforwardbutton.setText(QCoreApplication.translate("MainWindow", u">>", None))
+        self.change_playback_speed.setText(QCoreApplication.translate("MainWindow", u"Speed", None))
+        self.set_volume.setText(QCoreApplication.translate("MainWindow", u"vol", None))
+        self.open_loop_queue.setText(QCoreApplication.translate("MainWindow", u"q", None))
         self.fullscreen.setText(QCoreApplication.translate("MainWindow", u"[ ]", None))
         self.menuFile.setTitle(QCoreApplication.translate("MainWindow", u"File", None))
         self.menuImport.setTitle(QCoreApplication.translate("MainWindow", u"Import", None))
