@@ -18,10 +18,11 @@ os.environ["PATH"] = script_dir + os.pathsep + os.environ["PATH"]
 import mpv
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import QApplication, QMainWindow, QFileDialog, QInputDialog, QMessageBox
- 
+
 # Import main window from the compiled Qt Designer ui file
 from UI.ui_main import Ui_MainWindow
 from UI.fancy_widgets import PausePlaySymbol, Timeline, VolumeSlider
+from UI.shortcuts import Shortcuts, FullScreenToggle
 
 sys.path.insert(0, os.path.join(script_dir, "code"))
 
@@ -64,6 +65,24 @@ class MainWindow(QMainWindow):
         self.timeline = Timeline(self.ui.horizontalSlider, self.player, self)
         self.volume_slider = VolumeSlider(self.ui.set_volume, self.player.volume)
         self.volume_slider.slider.valueChanged.connect(self.change_volume)
+
+        self.fullscreen = FullScreenToggle(self, self.ui.fullscreen)
+        # Keyboard shortcuts; 
+        # space bar for pause/play
+        # right/left arrows to skip forward/backward
+        # up/down arrows to adjust volum
+        # F to enter full screen
+        # escape to exit fullscreen
+
+        self.shortcuts = Shortcuts(self, {
+            Qt.Key.Key_Left: self.backward,
+            Qt.Key.Key_Right: self.forward,
+            Qt.Key.Key_Up: lambda: self.volume_slider.adjust(1),
+            Qt.Key.Key_Down: lambda: self.volume_slider.adjust(-1),
+            Qt.Key_F: self.fullscreen.toggle,
+            Qt.Key.Key_Escape: self.fullscreen.exit,
+            Qt.Key.Key_Space: self.ui.pause_play.click,
+        })
 
         self.timeline.seek_requested.connect(self.seek_to_position)
 

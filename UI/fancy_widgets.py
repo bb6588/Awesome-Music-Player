@@ -155,6 +155,11 @@ class VolumeSlider:
         self.action = QWidgetAction(self.menu)
         self.action.setDefaultWidget(self.slider)
         self.menu.addAction(self.action)
-
+        
         button.setMenu(self.menu)
         button.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
+
+    # Adjust volume by some increment delta. 
+    # This exists so we can bind keyboard shortcuts to adjust volume.
+    def adjust(self, delta):
+        self.slider.setValue(self.slider.value() + delta)
