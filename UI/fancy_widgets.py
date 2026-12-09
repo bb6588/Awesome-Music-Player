@@ -1,7 +1,6 @@
 """This file is for custom widgets (like the loop widget) and for appearance/function adjustments to the UI compiled from Qt Designer."""
 from PySide6.QtCore import QEvent, QObject, Qt, QTimer
-from PySide6.QtWidgets import QStyle, QStyleOptionSlider
-
+from PySide6.QtWidgets import QStyle, QStyleOptionSlider, QSlider, QMenu, QWidgetAction, QToolButton
 
 class PausePlaySymbol(QObject):
     """Show pause button if currently playing and play symbol if currently paused."""
@@ -115,3 +114,19 @@ class Timeline(QObject):
         )
         self.slider.setValue(value)
         return True
+
+class VolumeSlider:
+    def __init__(self, button, volume):
+        self.menu = QMenu(button)
+
+        self.slider = QSlider(Qt.Orientation.Horizontal)
+        self.slider.setRange(0, 100)
+        self.slider.setValue(int(volume))
+        self.slider.setMinimumWidth(150)
+
+        self.action = QWidgetAction(self.menu)
+        self.action.setDefaultWidget(self.slider)
+        self.menu.addAction(self.action)
+
+        button.setMenu(self.menu)
+        button.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)

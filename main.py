@@ -15,11 +15,11 @@ from PySide6.QtWidgets import QApplication, QMainWindow, QFileDialog, QInputDial
 
 # Import main window from the compiled Qt Designer ui file
 from UI.ui_main import Ui_MainWindow
-from UI.fancy_widgets import PausePlaySymbol, Timeline
+from UI.fancy_widgets import PausePlaySymbol, Timeline, VolumeSlider
 
 sys.path.insert(0, "code")
 
-from playback import load_media, skip_forward, skip_backward, set_speed
+from playback import load_media, skip_forward, skip_backward, set_speed, set_volume
 
 
 class MainWindow(QMainWindow):
@@ -53,6 +53,9 @@ class MainWindow(QMainWindow):
         #source pause/play appearance
         self.controls = PausePlaySymbol(self.ui, self.player, self)
         self.timeline = Timeline(self.ui.horizontalSlider, self.player, self)
+        self.volume_slider = VolumeSlider(self.ui.set_volume, self.player.volume)
+        self.volume_slider.slider.valueChanged.connect(self.change_volume)
+
 
         # Still need to make the loop widget, will make its own separate file and import at the top
         # Still working on it, it'll basically be like my drawing. User will input start and end markers
@@ -84,6 +87,9 @@ class MainWindow(QMainWindow):
             self.player.speed, 0.25, 2.0, 2, step=0.25
         )
         if accepted: set_speed(self.player, speed)
+
+    def change_volume(self, volume):
+        set_volume(self.player, volume)
 
     def closeEvent(self, event):
         self.player.terminate()
