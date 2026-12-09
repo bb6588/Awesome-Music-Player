@@ -7,23 +7,31 @@ if os.name == "nt":
     os.add_dll_directory(os.path.dirname(os.path.abspath(__file__)))
 script_dir = os.path.dirname(os.path.abspath(__file__))
 os.environ["PATH"] = script_dir + os.pathsep + os.environ["PATH"]
+# If using Windows and you're missing a dll for mpv, the window.show() line will raise an OS error 
+# that explains things pretty well. Adding this check so we can say we handled the error. 
+#if os.name == "nt":
+#    dll_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "libmpv-2.dll")
+#    if not os.path.exists(dll_path):
+#    raise FileNotFoundError("libmpv-2.dll not found")
 
 
 import mpv
-from PySide6.QtCore import Qt
+from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import QApplication, QMainWindow, QFileDialog, QInputDialog, QMessageBox
-
+ 
 # Import main window from the compiled Qt Designer ui file
 from UI.ui_main import Ui_MainWindow
 from UI.fancy_widgets import PausePlaySymbol, Timeline, VolumeSlider
 
-sys.path.insert(0, "code")
+sys.path.insert(0, os.path.join(script_dir, "code"))
 
 from UI.download_worker import DownloadWorker
-from playback import load_media, skip_forward, skip_backward, set_speed, set_volume, get_audio_devices, set_audio_device
+from playback import load_media, seek, skip_forward, skip_backward, set_speed, set_volume, get_audio_devices, set_audio_device
 
 
 class MainWindow(QMainWindow):
+    ended_changed = Signal(object) #pass true/false signal to indicate if playback has ended
+
     def __init__(self):
         super().__init__()
 
@@ -49,7 +57,7 @@ class MainWindow(QMainWindow):
                 keep_open="yes",
                 hr_seek="yes",
                 audio_pitch_correction="yes",
-            )
+            )        
 
         #source pause/play appearance
         self.controls = PausePlaySymbol(self.ui, self.player, self)
@@ -57,6 +65,14 @@ class MainWindow(QMainWindow):
         self.volume_slider = VolumeSlider(self.ui.set_volume, self.player.volume)
         self.volume_slider.slider.valueChanged.connect(self.change_volume)
 
+        self.timeline.seek_requested.connect(self.seek_to_position)
+
+
+
+        self.ended_changed.connect(
+            self.on_ended_changed, Qt.ConnectionType.QueuedConnection
+        )
+        self.player.observe_property("eof-reached", self.on_eof_property)
 
         # Still need to make the loop widget, will make its own separate file and import at the top
         # Still working on it, it'll basically be like my drawing. User will input start and end markers
@@ -77,7 +93,24 @@ class MainWindow(QMainWindow):
 
         if file_path != "":
             load_media(self.player, file_path)
-        self.controls.set_playing(False)
+            self.controls.set_playing(True)
+
+    #detect and emit signal when playback has ended (end of file)
+    # this function is for mpv to handle end of file signal
+    def on_eof_property(self, name, value):
+         self.ended_changed.emit(value)
+
+    # This function is for Qt to handle end of file signal
+    def on_ended_changed(self, reached):
+        # Runs on the Qt thread.
+        if reached:
+            self.controls.set_ended()
+            self.timeline.set_to_end()
+        else:
+            self.controls.clear_ended()
+
+    def seek_to_position(self, timestamp):
+        seek(self.player, timestamp)
 
     def open_link(self):
         url, accepted = QInputDialog.getText(
@@ -117,7 +150,12 @@ class MainWindow(QMainWindow):
         skip_forward(self.player, 5)
 
     def backward(self):
-        skip_backward(self.player, 5)
+        current_time = self.player.time_pos
+        if current_time is not None and current_time > 0:
+            was_ended = self.controls.ended
+            skip_backward(self.player, 5)
+            if was_ended:
+                self.controls.set_playing(True)
 
     def change_speed(self):
         speed, accepted = QInputDialog.getDouble(
@@ -149,6 +187,7 @@ class MainWindow(QMainWindow):
             set_audio_device(self.player, device_name)
 
     def closeEvent(self, event):
+        
         if self.download_worker is not None:
             if self.download_worker.isRunning():
                 event.ignore()
@@ -158,6 +197,7 @@ class MainWindow(QMainWindow):
                 )
                 return
 
+        self.timeline.timer.stop()
         self.player.terminate()
         super().closeEvent(event)
 
@@ -167,11 +207,5 @@ if __name__ == "__main__":
     # mpv requires C numeric locale, which is different from what Qt (used to make GUI) sets by default
     locale.setlocale(locale.LC_NUMERIC, "C")
     window = MainWindow()
-    # If using Windows and you're missing a dll for mpv, the window.show() line will raise an OS error 
-    # that explains things pretty well. Adding this check so we can say we handled the error. 
-    if os.name == "nt":
-        dll_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "libmpv-2.dll")
-        if not os.path.exists(dll_path):
-            raise FileNotFoundError("libmpv-2.dll not found")
     window.show()
     sys.exit(app.exec())

@@ -1,11 +1,12 @@
-def load_media(player, file_path):
+def load_media(player, file_path, autoplay=True):
+    player.pause = not autoplay
     player.play(file_path)
 
-def pause_play(player):
-    if player.pause:
-        player.pause = False
-    else:
-        player.pause = True
+#def pause_play(player):
+#    if player.pause:
+#        player.pause = False
+#    else:
+#        player.pause = True
 
 def set_speed(player, speed):
     player.speed = speed

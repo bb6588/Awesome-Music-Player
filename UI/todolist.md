@@ -1,16 +1,13 @@
 TO-DO LIST:
 # Behavior/controls when video ends:
-- Pause/pause button still toggled as if playback active, update this when playback ends
--- if clicked in this state, have it replay from the start. 
-- If the video ends and you click somewhere  on the timeline, it should autoplay from that point. Should be simple after fixing play toggle behavior
+- Fixed up! works nicely now
 
 # Button function
-- add volume slider + connect
+- keyboard controls -- spacebar for pause/play, arrow keys for skip forward/back
 - add metronome button to playback controls
 - add count-in button? or in preferences add a checkbox "count in before playback"? 
 - set loop queue dock to be hidden from the start, clicking q will open 
 - implement full screen mode 
-- select audio device -- menu needed? 
 - hide scrollbar after x seconds setting was intended for full screen like how it'll disappear in youtube until you mouse-over.
 ---- I don't know if I want to hide scroll bar in full screen though. This is not a priority at all.
 
