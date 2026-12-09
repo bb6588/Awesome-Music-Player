@@ -1,13 +1,16 @@
-I'll explain more later but basically I edit the basic layout using qt designer.
+player.ui (made in qt designer) controls basic layout, compile to ui_main.py.
+Anything more complex that Qt designer can't directly handle goes into fancy_widgets.py,
+write here because any changes to ui_main.py will be overwritten if you change player.ui and recompile.
+
 Check that you have Pyside6 installed:
 pip install pyside6 
 
 (launch from terminal so you don't have to make an account)
-python -m PySide6.designer
+pyside6-designer
 
 and then we compile with pyside6-uic:
 
-pyside6-uic .\player.ui -o compiled-ui.py
+pyside6-uic .\player.ui -o ui_main.py
 ^^ run this again if you change anything again in qt designer so it updates.
 
 
