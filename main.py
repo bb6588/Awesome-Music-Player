@@ -1,4 +1,5 @@
 import os
+import locale
 import sys
 # This formatting is not beautiful but we need to add dll directory before
 # importing mpv for this to work on windows. Unix should be fine.
@@ -7,16 +8,18 @@ if os.name == "nt":
 script_dir = os.path.dirname(os.path.abspath(__file__))
 os.environ["PATH"] = script_dir + os.pathsep + os.environ["PATH"]
 
+
 import mpv
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QApplication, QMainWindow, QFileDialog, QInputDialog
 
 # Import main window from the compiled Qt Designer ui file
 from UI.ui_main import Ui_MainWindow
+from UI.fancy_widgets import PausePlaySymbol, Timeline
 
 sys.path.insert(0, "code")
 
-from playback import load_media, pause_play, skip_forward, skip_backward, set_speed
+from playback import load_media, skip_forward, skip_backward, set_speed
 
 
 class MainWindow(QMainWindow):
@@ -47,13 +50,16 @@ class MainWindow(QMainWindow):
                 audio_pitch_correction="yes",
             )
 
+        #source pause/play appearance
+        self.controls = PausePlaySymbol(self.ui, self.player, self)
+        self.timeline = Timeline(self.ui.horizontalSlider, self.player, self)
+
         # Still need to make the loop widget, will make its own separate file and import at the top
         # Still working on it, it'll basically be like my drawing. User will input start and end markers
         # (I assumed alphabetical for now) and a speed multiplier. And then towards the bottom we can have a repeat single and repeat all button
 
         # This is also where we'd connect buttons to functions; you can add stuff as you write to test, or I can add.
         self.ui.actionFrom_Computer.triggered.connect(self.open_file)
-        self.ui.pause_play.clicked.connect(self.toggle_playback)
         self.ui.skipforwardbutton.clicked.connect(self.forward)
         self.ui.skipbackwardbutton.clicked.connect(self.backward)
         self.ui.change_playback_speed.clicked.connect(self.change_speed)
@@ -64,9 +70,7 @@ class MainWindow(QMainWindow):
 
         if file_path != "":
             load_media(self.player, file_path)
-
-    def toggle_playback(self):
-        pause_play(self.player)
+        self.controls.set_playing(False)
 
     def forward(self):
         skip_forward(self.player, 5)
@@ -88,6 +92,8 @@ class MainWindow(QMainWindow):
 
 if __name__ == "__main__":
     app = QApplication(sys.argv)
+    # mpv requires C numeric locale, which is different from what Qt (used to make GUI) sets by default
+    locale.setlocale(locale.LC_NUMERIC, "C")
     window = MainWindow()
     # If using Windows and you're missing a dll for mpv, the window.show() line will raise an OS error 
     # that explains things pretty well. Adding this check so we can say we handled the error. 
