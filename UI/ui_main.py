@@ -25,7 +25,7 @@ class Ui_MainWindow(object):
     def setupUi(self, MainWindow):
         if not MainWindow.objectName():
             MainWindow.setObjectName(u"MainWindow")
-        MainWindow.resize(726, 599)
+        MainWindow.resize(730, 554)
         self.actionFrom_Computer = QAction(MainWindow)
         self.actionFrom_Computer.setObjectName(u"actionFrom_Computer")
         self.actionFrom_link = QAction(MainWindow)
@@ -132,14 +132,14 @@ class Ui_MainWindow(object):
 
         self.gridLayout.addWidget(self.change_playback_speed)
 
-        self.horizontalSpacer_2 = QSpacerItem(40, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
-
-        self.gridLayout.addItem(self.horizontalSpacer_2)
-
         self.set_volume = QToolButton(self.playbackcontrols)
         self.set_volume.setObjectName(u"set_volume")
 
         self.gridLayout.addWidget(self.set_volume)
+
+        self.horizontalSpacer_2 = QSpacerItem(0, 0, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
+
+        self.gridLayout.addItem(self.horizontalSpacer_2)
 
         self.open_loop_queue = QToolButton(self.playbackcontrols)
         self.open_loop_queue.setObjectName(u"open_loop_queue")
@@ -195,6 +195,11 @@ class Ui_MainWindow(object):
 
         self.verticalLayout_2.addWidget(self.add_loop)
 
+        self.label_2 = QLabel(self.scrollAreaWidgetContents)
+        self.label_2.setObjectName(u"label_2")
+
+        self.verticalLayout_2.addWidget(self.label_2)
+
         self.verticalSpacer = QSpacerItem(20, 446, QSizePolicy.Policy.Minimum, QSizePolicy.Policy.Expanding)
 
         self.verticalLayout_2.addItem(self.verticalSpacer)
@@ -214,7 +219,6 @@ class Ui_MainWindow(object):
         self.menuImport.addAction(self.actionFrom_Computer)
         self.menuImport.addAction(self.actionFrom_link)
         self.menuSettings.addAction(self.actionAudio_output_device)
-        self.menuSettings.addAction(self.actionHide_playback_bar_after_seconds)
         self.menuTools.addAction(self.menuMetronome.menuAction())
         self.menuMetronome.addAction(self.actionAuto_detect_BPM)
         self.menuMetronome.addAction(self.actionDetect_and_set_BPM)
@@ -238,8 +242,8 @@ class Ui_MainWindow(object):
         self.pause_play.setText(QCoreApplication.translate("MainWindow", u"\u25b6", None))
         self.skipforwardbutton.setText(QCoreApplication.translate("MainWindow", u">>", None))
         self.change_playback_speed.setText(QCoreApplication.translate("MainWindow", u"Speed", None))
-        self.set_volume.setText(QCoreApplication.translate("MainWindow", u"vol", None))
-        self.open_loop_queue.setText(QCoreApplication.translate("MainWindow", u"q", None))
+        self.set_volume.setText(QCoreApplication.translate("MainWindow", u"Volume", None))
+        self.open_loop_queue.setText("")
         self.fullscreen.setText(QCoreApplication.translate("MainWindow", u"[ ]", None))
         self.menuFile.setTitle(QCoreApplication.translate("MainWindow", u"File", None))
         self.menuImport.setTitle(QCoreApplication.translate("MainWindow", u"Import", None))
@@ -247,6 +251,10 @@ class Ui_MainWindow(object):
         self.menuSettings.setTitle(QCoreApplication.translate("MainWindow", u"Preferences", None))
         self.menuTools.setTitle(QCoreApplication.translate("MainWindow", u"Tools", None))
         self.menuMetronome.setTitle(QCoreApplication.translate("MainWindow", u"Metronome", None))
+        self.queue_panel.setWindowTitle(QCoreApplication.translate("MainWindow", u"Loop Sections Queue", None))
         self.add_loop.setText(QCoreApplication.translate("MainWindow", u"add loop", None))
+        self.label_2.setText(QCoreApplication.translate("MainWindow", u"[This feature will  be \n"
+"been added in a \n"
+"future release]", None))
     # retranslateUi
 

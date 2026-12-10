@@ -6,8 +6,8 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>726</width>
-    <height>599</height>
+    <width>730</width>
+    <height>554</height>
    </rect>
   </property>
   <property name="windowTitle">
@@ -190,29 +190,32 @@ background-color: transparent</string>
            </widget>
           </item>
           <item>
+           <widget class="QToolButton" name="set_volume">
+            <property name="text">
+             <string>Volume</string>
+            </property>
+           </widget>
+          </item>
+          <item>
            <spacer name="horizontalSpacer_2">
             <property name="orientation">
              <enum>Qt::Orientation::Horizontal</enum>
             </property>
+            <property name="sizeType">
+             <enum>QSizePolicy::Policy::Expanding</enum>
+            </property>
             <property name="sizeHint" stdset="0">
              <size>
-              <width>40</width>
-              <height>20</height>
+              <width>0</width>
+              <height>0</height>
              </size>
             </property>
            </spacer>
           </item>
           <item>
-           <widget class="QToolButton" name="set_volume">
-            <property name="text">
-             <string>vol</string>
-            </property>
-           </widget>
-          </item>
-          <item>
            <widget class="QToolButton" name="open_loop_queue">
             <property name="text">
-             <string>q</string>
+             <string/>
             </property>
            </widget>
           </item>
@@ -256,7 +259,6 @@ background-color: transparent</string>
      <string>Preferences</string>
     </property>
     <addaction name="actionAudio_output_device"/>
-    <addaction name="actionHide_playback_bar_after_seconds"/>
    </widget>
    <widget class="QMenu" name="menuTools">
     <property name="title">
@@ -283,6 +285,9 @@ background-color: transparent</string>
      <height>100</height>
     </size>
    </property>
+   <property name="windowTitle">
+    <string>Loop Sections Queue</string>
+   </property>
    <attribute name="dockWidgetArea">
     <number>2</number>
    </attribute>
@@ -299,6 +304,15 @@ background-color: transparent</string>
           <widget class="QPushButton" name="add_loop">
            <property name="text">
             <string>add loop</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QLabel" name="label_2">
+           <property name="text">
+            <string>[This feature will  be 
+been added in a 
+future release]</string>
            </property>
           </widget>
          </item>
