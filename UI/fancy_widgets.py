@@ -4,7 +4,6 @@ from PySide6.QtWidgets import QStyle, QStyleOptionSlider, QSlider, QMenu, QWidge
 
 class PausePlaySymbol(QObject):
     """Show pause button if currently playing and play symbol if currently paused."""
-
     def __init__(self, ui, player, parent=None):
         super().__init__(parent)
         self.ui = ui

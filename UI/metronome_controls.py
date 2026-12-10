@@ -15,9 +15,16 @@ class Metronome(QObject):
         folder = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
         click_path = os.path.join(folder, "assets", "metronome_click.wav")
 
+        # offset in seconds to adjust for audio delay. 
+        # If metronome is late, increase this value; 
+        # if early, decrease it.
+        self.user_offset = 0.05
+        
         self.sound = QSoundEffect(self)
         self.sound.setSource(QUrl.fromLocalFile(click_path))
-        self.sound.setVolume(1.0)
+
+
+        self.sound.setVolume(0.5) # goes from 0.0 to 1.0, decreased a little
         self.beats_2_and_4 = False
 
         self.timer = QTimer(self)
@@ -33,8 +40,10 @@ class Metronome(QObject):
         self.beat_times = beat_times
         self.last_beat = None
         self.last_position = None
+        self.timer.start(10)
 
-        self.timer.start(20)
+    def set_offset_in_ms(self, user_offset_ms):
+        self.user_offset = user_offset_ms / 1000.0
 
     def update_beat(self):
         position = self.player.time_pos
@@ -44,8 +53,10 @@ class Metronome(QObject):
             self.last_position = None
             return
 
+        speed = self.player.speed or 1.0
         beat = get_beat_number(
-            position, self.bpm, self.beat_times
+           position, self.bpm, self.beat_times, 
+           offset=self.user_offset * speed,
         )
 
         if self.last_position is not None:

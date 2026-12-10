@@ -1,9 +1,35 @@
 import os
+from pathlib import Path
+import shutil
 import subprocess
 import tempfile
 import librosa
 import numpy as np
+    
+def ffmpeg_executable():
+    project_dir = Path(__file__).resolve().parent.parent
+    if os.name == "nt":
+        bundled_path = project_dir / "ffmpeg-windows" / "bin" / "ffmpeg.exe"
+    elif sys.platform == "darwin":
+        bundled_path = project_dir / "ffmpeg-mac" / "ffmpeg"
+    else:
+        bundled_path = None
+        linuxerrormessage= (
+            "If you're using Linux go set ffmpeg in your PATH. "
+        )
+        print(linuxerrormessage)
+        raise RuntimeError(linuxerrormessage)
 
+    if bundled_path is not None and bundled_path.is_file():
+        return str(bundled_path)
+
+    executable = shutil.which("ffmpeg")
+    if executable is None:
+        raise FileNotFoundError(
+            "FFmpeg was not found. Add it to PATH or place the bundled executable "
+            "in the platform-specific ffmpeg folder."
+        )
+    return executable
 
 def detect_key(file_path):
     """Estimate the two most likely musical keys of a media file."""
@@ -13,7 +39,7 @@ def detect_key(file_path):
         audio_path = os.path.join(folder, "audio.wav")
 
         command = [
-            "ffmpeg",
+            ffmpeg_executable(),
             "-i", file_path,
             "-vn",
             "-ac", "1",

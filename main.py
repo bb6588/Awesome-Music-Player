@@ -87,6 +87,7 @@ class MainWindow(QMainWindow):
             Qt.Key.Key_Down: lambda: self.volume_slider.adjust(-1),
             Qt.Key_F: self.fullscreen.toggle,
             Qt.Key.Key_Escape: self.fullscreen.exit,
+            Qt.Key.Key_Q: self.toggle_queue,
             Qt.Key.Key_Space: self.ui.pause_play.click,
         })
 
@@ -324,7 +325,7 @@ class MainWindow(QMainWindow):
         self.sync_metronome(self.ui.pause_play.isChecked())
 
         self.statusBar().showMessage(
-            f"Detected BPM: {bpm:.2f}", 10000
+            f"Detected BPM: {round(bpm)} ", 10000
         )
 
     def bpm_failed(self, error):
@@ -403,6 +404,9 @@ class MainWindow(QMainWindow):
         self.timeline.timer.stop()
         self.player.terminate()
         super().closeEvent(event)
+
+    def toggle_queue(self):
+        self.ui.queue_panel.setVisible(not self.ui.queue_panel.isVisible())
 
 
 if __name__ == "__main__":
