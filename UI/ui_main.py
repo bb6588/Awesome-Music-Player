@@ -141,10 +141,17 @@ class Ui_MainWindow(object):
 
         self.gridLayout.addItem(self.horizontalSpacer_2)
 
-        self.open_loop_queue = QToolButton(self.playbackcontrols)
-        self.open_loop_queue.setObjectName(u"open_loop_queue")
+        self.AB_loop = QToolButton(self.playbackcontrols)
+        self.AB_loop.setObjectName(u"AB_loop")
+        self.AB_loop.setCheckable(True)
 
-        self.gridLayout.addWidget(self.open_loop_queue)
+        self.gridLayout.addWidget(self.AB_loop)
+
+        self.loop_video = QToolButton(self.playbackcontrols)
+        self.loop_video.setObjectName(u"loop_video")
+        self.loop_video.setCheckable(True)
+
+        self.gridLayout.addWidget(self.loop_video)
 
         self.fullscreen = QToolButton(self.playbackcontrols)
         self.fullscreen.setObjectName(u"fullscreen")
@@ -242,8 +249,9 @@ class Ui_MainWindow(object):
         self.pause_play.setText(QCoreApplication.translate("MainWindow", u"\u25b6", None))
         self.skipforwardbutton.setText(QCoreApplication.translate("MainWindow", u">>", None))
         self.change_playback_speed.setText(QCoreApplication.translate("MainWindow", u"Speed", None))
-        self.set_volume.setText(QCoreApplication.translate("MainWindow", u"Volume", None))
-        self.open_loop_queue.setText("")
+        self.set_volume.setText(QCoreApplication.translate("MainWindow", u"Vol", None))
+        self.AB_loop.setText(QCoreApplication.translate("MainWindow", u"AB", None))
+        self.loop_video.setText(QCoreApplication.translate("MainWindow", u"\u2940", None))
         self.fullscreen.setText(QCoreApplication.translate("MainWindow", u"[ ]", None))
         self.menuFile.setTitle(QCoreApplication.translate("MainWindow", u"File", None))
         self.menuImport.setTitle(QCoreApplication.translate("MainWindow", u"Import", None))

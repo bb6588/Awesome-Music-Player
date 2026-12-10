@@ -192,7 +192,7 @@ background-color: transparent</string>
           <item>
            <widget class="QToolButton" name="set_volume">
             <property name="text">
-             <string>Volume</string>
+             <string>Vol</string>
             </property>
            </widget>
           </item>
@@ -213,9 +213,22 @@ background-color: transparent</string>
            </spacer>
           </item>
           <item>
-           <widget class="QToolButton" name="open_loop_queue">
+           <widget class="QToolButton" name="AB_loop">
             <property name="text">
-             <string/>
+             <string>AB</string>
+            </property>
+            <property name="checkable">
+             <bool>true</bool>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QToolButton" name="loop_video">
+            <property name="text">
+             <string>⥀</string>
+            </property>
+            <property name="checkable">
+             <bool>true</bool>
             </property>
            </widget>
           </item>
