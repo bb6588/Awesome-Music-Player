@@ -14,7 +14,7 @@ import soundfile as sf
 hop_length = 256
 
 # Make sure ffmpeg is available; windows and mac use different distributions.
-def _ffmpeg_executable():
+def ffmpeg_executable():
     project_dir = Path(__file__).resolve().parent.parent
     if os.name == "nt":
         bundled_path = project_dir / "ffmpeg-windows" / "bin" / "ffmpeg.exe"
@@ -47,7 +47,7 @@ def detect_bpm(file_path):
         audio_path = os.path.join(folder, "audio.wav")
 
         command = [
-            _ffmpeg_executable(),
+            ffmpeg_executable(),
             "-i", file_path,
             "-vn",
             "-ac", "1",

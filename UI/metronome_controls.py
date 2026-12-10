@@ -1,5 +1,4 @@
 import os
-
 from PySide6.QtCore import QObject, QTimer, QUrl, Qt
 from PySide6.QtMultimedia import QSoundEffect
 
@@ -15,17 +14,18 @@ class Metronome(QObject):
         folder = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
         click_path = os.path.join(folder, "assets", "metronome_click.wav")
 
-        # offset in seconds to adjust for audio delay. 
-        # If metronome is late, increase this value; 
+        # offset in seconds to adjust for audio delay.
+        # If metronome is late, increase this value;
         # if early, decrease it.
         self.user_offset = 0.05
-        
         self.sound = QSoundEffect(self)
+        self.sound.setVolume(0.5)  # goes from 0.0 to 1.0, decreased a little
+        
         self.sound.setSource(QUrl.fromLocalFile(click_path))
-
-
-        self.sound.setVolume(0.5) # goes from 0.0 to 1.0, decreased a little
-        self.beats_2_and_4 = False
+        self.beats_2_and_4 = False # if True, only click on beats 2 and 4;
+        # We don't always want to practice with metronome on the downbeats (1 and 3) 
+        # because those are the important ones you should have internalized. 
+        # For ear training, clicks on 2 and 4 to confirm you're keeping time.
 
         self.timer = QTimer(self)
         self.timer.setTimerType(Qt.TimerType.PreciseTimer)
@@ -55,8 +55,8 @@ class Metronome(QObject):
 
         speed = self.player.speed or 1.0
         beat = get_beat_number(
-           position, self.bpm, self.beat_times, 
-           offset=self.user_offset * speed,
+            position, self.bpm, self.beat_times,
+            offset=self.user_offset * speed,
         )
 
         if self.last_position is not None:
