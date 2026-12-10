@@ -23,7 +23,7 @@ from PySide6.QtWidgets import QApplication, QMainWindow, QFileDialog, QInputDial
 from UI.ui_main import Ui_MainWindow
 from UI.fancy_widgets import PausePlaySymbol, Timeline, VolumeSlider
 from UI.shortcuts import Shortcuts, FullScreenToggle
-
+from UI.recent_files import RecentFiles
 sys.path.insert(0, os.path.join(script_dir, "code"))
 
 from UI.download_worker import DownloadWorker
@@ -42,6 +42,9 @@ class MainWindow(QMainWindow):
         # Build main window
         self.ui = Ui_MainWindow()
         self.ui.setupUi(self)
+
+        #hide the loop queue panel, not fully implemented yet
+        self.ui.queue_panel.hide()
 
         if hasattr(self.ui, "video_widget") and sys.platform != "darwin":
             self.ui.video_widget.setAttribute(Qt.WA_DontCreateNativeAncestors)
@@ -87,6 +90,9 @@ class MainWindow(QMainWindow):
             Qt.Key.Key_Space: self.ui.pause_play.click,
         })
 
+        self.recent = RecentFiles(self.ui.menuOpen_recent, self)
+        self.recent.file_chosen.connect(self.open_recent)
+
         self.timeline.seek_requested.connect(self.seek_to_position)
 
 
@@ -125,18 +131,31 @@ class MainWindow(QMainWindow):
         self.ui.actionAudio_output_device.triggered.connect(self.change_audio_device)
         self.ui.actionDetect_and_set_BPM.triggered.connect(self.auto_detect_bpm)
         self.ui.actionAuto_detect_BPM.triggered.connect(self.manual_bpm)
-    
+        self.ui.open_loop_queue.clicked.connect(self.ui.queue_panel.show)
+
     def open_file(self):
         file_path, selected_filter = QFileDialog.getOpenFileName(self)
 
         if file_path != "":
-            self.media_path = file_path
-            self.bpm = None
-            self.beat_times = []
-            self.metronome_action.setChecked(False)
+            self.play_file(file_path)
 
-            load_media(self.player, file_path)
-            self.controls.set_playing(True)
+    def open_recent(self, path):
+        if not os.path.exists(path):
+            QMessageBox.warning(self, "File Not Found", f"{path} no longer exists.")
+            self.recent.remove(path)
+            return
+        self.play_file(path)
+
+    def play_file(self, file_path):
+        """Single path for loading media, so every route resets state and updates Open Recent."""
+        self.media_path = file_path
+        self.bpm = None
+        self.beat_times = []
+        self.metronome_action.setChecked(False)
+
+        load_media(self.player, file_path)
+        self.controls.set_playing(True)
+        self.recent.add(file_path)
 
     #detect and emit signal when playback has ended (end of file)
     # this function is for mpv to handle end of file signal
@@ -164,9 +183,7 @@ class MainWindow(QMainWindow):
             url = url.strip()
 
             if url != "":
-                folder = os.path.join(
-                    os.path.expanduser("~"), "Downloads", "MusicPractice"
-                )
+                folder = os.path.join(script_dir, "my setlist")
 
                 self.download_worker = DownloadWorker(url, folder)
                 self.download_worker.downloaded.connect(self.download_complete)
@@ -177,14 +194,7 @@ class MainWindow(QMainWindow):
                 self.download_worker.start()
 
     def download_complete(self, file_path):
-        self.media_path = file_path
-        self.bpm = None
-        self.beat_times = []
-        self.metronome_action.setChecked(False)
-
-        load_media(self.player, file_path)
-        self.controls.set_playing(True)
-        self.player.pause = False
+        self.play_file(file_path)
         self.statusBar().showMessage("Download complete", 5000)
 
     def download_failed(self, error):
@@ -380,7 +390,7 @@ class MainWindow(QMainWindow):
                     "Please wait for BPM detection to finish."
                 )
                 return
-        
+
         if self.download_worker is not None:
             if self.download_worker.isRunning():
                 event.ignore()

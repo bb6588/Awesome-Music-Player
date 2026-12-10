@@ -59,7 +59,7 @@ font-size: 16px;
 background-color: transparent</string>
          </property>
          <property name="text">
-          <string>No media loaded yet.</string>
+          <string>No video media loaded.</string>
          </property>
         </widget>
        </item>
@@ -243,7 +243,13 @@ background-color: transparent</string>
      <addaction name="actionFrom_Computer"/>
      <addaction name="actionFrom_link"/>
     </widget>
+    <widget class="QMenu" name="menuOpen_recent">
+     <property name="title">
+      <string>Open recent...</string>
+     </property>
+    </widget>
     <addaction name="menuImport"/>
+    <addaction name="menuOpen_recent"/>
    </widget>
    <widget class="QMenu" name="menuSettings">
     <property name="title">
@@ -344,6 +350,11 @@ background-color: transparent</string>
   <action name="actionDetect_and_set_BPM">
    <property name="text">
     <string>Detect and set BPM</string>
+   </property>
+  </action>
+  <action name="actionnone">
+   <property name="text">
+    <string>none</string>
    </property>
   </action>
  </widget>
