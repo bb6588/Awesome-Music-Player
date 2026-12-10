@@ -1,0 +1,64 @@
+import os
+
+from PySide6.QtCore import QObject, QTimer, QUrl, Qt
+from PySide6.QtMultimedia import QSoundEffect
+
+from metronome import get_beat_number
+
+
+class Metronome(QObject):
+    """Control metronome sound and timing."""
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+
+        folder = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        click_path = os.path.join(folder, "assets", "metronome_click.wav")
+
+        self.sound = QSoundEffect(self)
+        self.sound.setSource(QUrl.fromLocalFile(click_path))
+        self.sound.setVolume(1.0)
+        self.beats_2_and_4 = False
+
+        self.timer = QTimer(self)
+        self.timer.setTimerType(Qt.TimerType.PreciseTimer)
+        self.timer.timeout.connect(self.update_beat)
+
+    def click(self):
+        self.sound.play()
+
+    def start(self, bpm, player, beat_times):
+        self.bpm = bpm
+        self.player = player
+        self.beat_times = beat_times
+        self.last_beat = None
+        self.last_position = None
+
+        self.timer.start(20)
+
+    def update_beat(self):
+        position = self.player.time_pos
+
+        if position is None or self.player.pause or self.player.seeking:
+            self.last_beat = None
+            self.last_position = None
+            return
+
+        beat = get_beat_number(
+            position, self.bpm, self.beat_times
+        )
+
+        if self.last_position is not None:
+            difference = position - self.last_position
+
+            if 0 <= difference <= 0.5:
+                if self.last_beat is not None and beat > self.last_beat:
+                    if not self.beats_2_and_4 or beat % 2 == 0:
+                        self.click()
+
+        self.last_beat = beat
+        self.last_position = position
+
+    def stop(self):
+        self.timer.stop()
+        self.sound.stop()

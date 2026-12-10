@@ -27,6 +27,9 @@ from UI.shortcuts import Shortcuts, FullScreenToggle
 sys.path.insert(0, os.path.join(script_dir, "code"))
 
 from UI.download_worker import DownloadWorker
+from UI.bpm_worker import BPMWorker
+from UI.key_worker import KeyWorker
+from UI.metronome_controls import Metronome
 from playback import load_media, seek, skip_forward, skip_backward, set_speed, set_volume, get_audio_devices, set_audio_device
 
 
@@ -101,16 +104,37 @@ class MainWindow(QMainWindow):
         self.ui.actionFrom_Computer.triggered.connect(self.open_file)
         self.ui.actionFrom_link.triggered.connect(self.open_link)
         self.download_worker = None
+        self.bpm_worker = None
+        self.key_worker = None
+        self.media_path = None
+        self.bpm = None
+        self.beat_times =[]
+        self.metronome = Metronome(self)
+        self.metronome_action = self.ui.menuMetronome.addAction("Enable Metronome")
+        self.metronome_action.setCheckable(True)
+        self.metronome_action.toggled.connect(self.toggle_metronome)
+        self.beats_action = self.ui.menuMetronome.addAction("Beats 2 and 4 Only")
+        self.beats_action.setCheckable(True)
+        self.beats_action.toggled.connect(self.change_beat_mode)
+        self.key_action = self.ui.menuTools.addAction("Detect Musical Key")
+        self.key_action.triggered.connect(self.auto_detect_key)
+        self.ui.pause_play.toggled.connect(self.sync_metronome)
         self.ui.skipforwardbutton.clicked.connect(self.forward)
         self.ui.skipbackwardbutton.clicked.connect(self.backward)
         self.ui.change_playback_speed.clicked.connect(self.change_speed)
         self.ui.actionAudio_output_device.triggered.connect(self.change_audio_device)
-
+        self.ui.actionDetect_and_set_BPM.triggered.connect(self.auto_detect_bpm)
+        self.ui.actionAuto_detect_BPM.triggered.connect(self.manual_bpm)
     
     def open_file(self):
         file_path, selected_filter = QFileDialog.getOpenFileName(self)
 
         if file_path != "":
+            self.media_path = file_path
+            self.bpm = None
+            self.beat_times = []
+            self.metronome_action.setChecked(False)
+
             load_media(self.player, file_path)
             self.controls.set_playing(True)
 
@@ -153,6 +177,11 @@ class MainWindow(QMainWindow):
                 self.download_worker.start()
 
     def download_complete(self, file_path):
+        self.media_path = file_path
+        self.bpm = None
+        self.beat_times = []
+        self.metronome_action.setChecked(False)
+
         load_media(self.player, file_path)
         self.controls.set_playing(True)
         self.player.pause = False
@@ -181,7 +210,10 @@ class MainWindow(QMainWindow):
             self, "Playback Speed", "Speed:", 
             self.player.speed, 0.25, 2.0, 2, step=0.25
         )
-        if accepted: set_speed(self.player, speed)
+        if accepted:
+            set_speed(self.player, speed)
+
+            self.sync_metronome(self.ui.pause_play.isChecked())
 
     def change_volume(self, volume):
         set_volume(self.player, volume)
@@ -205,7 +237,149 @@ class MainWindow(QMainWindow):
             device_name = device_options[selected_device]
             set_audio_device(self.player, device_name)
 
+    def change_beat_mode(self, enabled):
+        self.metronome.beats_2_and_4 = enabled
+
+    def sync_metronome(self, playing):
+        if playing and self.metronome_action.isChecked() and self.bpm is not None:
+            self.metronome.start(
+                self.bpm, self.player, self.beat_times
+            )
+        else:
+            self.metronome.stop()
+
+    def toggle_metronome(self, enabled):
+        if enabled:
+            if self.bpm is None:
+                QMessageBox.warning(
+                    self, "Metronome", "Set BPM first."
+                )
+                self.metronome_action.setChecked(False)
+                return
+
+            self.sync_metronome(self.ui.pause_play.isChecked())
+
+        else:
+            self.metronome.stop()
+
+    def manual_bpm(self):
+        if self.media_path is None:
+            QMessageBox.warning(
+                self, "Manual BPM", "Load media first."
+            )
+            return
+
+        current_bpm = self.bpm
+
+        if current_bpm is None:
+            current_bpm = 120.0
+
+        bpm, accepted = QInputDialog.getDouble(
+            self, "Manual BPM", "Enter BPM:",
+            current_bpm, 20.0, 400.0, 2
+        )
+
+        if accepted:
+            self.bpm = bpm
+            self.beat_times = []
+            self.sync_metronome(self.ui.pause_play.isChecked())
+
+            self.statusBar().showMessage(
+                f"BPM set to: {bpm:.2f}", 10000
+            )
+
+    def auto_detect_bpm(self):
+        if self.media_path is None:
+            QMessageBox.warning(
+                self, "BPM Detection", "Load media first."
+            )
+            return
+
+        self.bpm_worker = BPMWorker(self.media_path)
+
+        self.bpm_worker.detected.connect(self.bpm_detected)
+        self.bpm_worker.failed.connect(self.bpm_failed)
+        self.bpm_worker.finished.connect(self.bpm_finished)
+
+        self.ui.actionDetect_and_set_BPM.setEnabled(False)
+        self.statusBar().showMessage("Detecting BPM...")
+        self.bpm_worker.start()
+
+    def bpm_detected(self, bpm, beat_times):
+        if self.media_path != self.bpm_worker.file_path:
+            return
+
+        self.bpm = bpm
+        self.beat_times = beat_times
+        self.sync_metronome(self.ui.pause_play.isChecked())
+
+        self.statusBar().showMessage(
+            f"Detected BPM: {bpm:.2f}", 10000
+        )
+
+    def bpm_failed(self, error):
+        self.statusBar().clearMessage()
+        QMessageBox.warning(self, "BPM Detection Failed", error)
+
+    def bpm_finished(self):
+        self.ui.actionDetect_and_set_BPM.setEnabled(True)
+
+    def auto_detect_key(self):
+        if self.media_path is None:
+            QMessageBox.warning(
+                self, "Key Detection", "Load media first."
+            )
+            return
+
+        self.key_worker = KeyWorker(self.media_path)
+
+        self.key_worker.detected.connect(self.key_detected)
+        self.key_worker.failed.connect(self.key_failed)
+        self.key_worker.finished.connect(self.key_finished)
+
+        self.key_action.setEnabled(False)
+        self.statusBar().showMessage("Detecting musical key...")
+        self.key_worker.start()
+
+    def key_detected(self, primary_key, secondary_key):
+        if self.media_path != self.key_worker.file_path:
+            return
+
+        self.statusBar().showMessage(
+            f"Estimated key: {primary_key}", 10000
+        )
+
+        QMessageBox.information(
+            self, "Musical Key",
+            f"Most likely key: {primary_key}\n"
+            f"Alternative key: {secondary_key}"
+        )
+
+    def key_failed(self, error):
+        self.statusBar().clearMessage()
+        QMessageBox.warning(self, "Key Detection Failed", error)
+
+    def key_finished(self):
+        self.key_action.setEnabled(True)
+
     def closeEvent(self, event):
+        if self.key_worker is not None:
+            if self.key_worker.isRunning():
+                event.ignore()
+                QMessageBox.information(
+                    self, "Key Detection",
+                    "Please wait for key detection to finish."
+                )
+                return
+
+        if self.bpm_worker is not None:
+            if self.bpm_worker.isRunning():
+                event.ignore()
+                QMessageBox.information(
+                    self, "BPM Detection",
+                    "Please wait for BPM detection to finish."
+                )
+                return
         
         if self.download_worker is not None:
             if self.download_worker.isRunning():
@@ -215,7 +389,7 @@ class MainWindow(QMainWindow):
                     "Please wait for the download to finish."
                 )
                 return
-
+        self.metronome.stop()
         self.timeline.timer.stop()
         self.player.terminate()
         super().closeEvent(event)
