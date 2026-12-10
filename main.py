@@ -30,6 +30,7 @@ from UI.download_worker import DownloadWorker
 from UI.bpm_worker import BPMWorker
 from UI.key_worker import KeyWorker
 from UI.metronome_controls import Metronome
+from UI.loop_controls import LoopControls
 from playback import load_media, seek, skip_forward, skip_backward, set_speed, set_volume, get_audio_devices, set_audio_device
 
 
@@ -71,7 +72,7 @@ class MainWindow(QMainWindow):
         self.timeline = Timeline(self.ui.horizontalSlider, self.player, self)
         self.volume_slider = VolumeSlider(self.ui.set_volume, self.player.volume)
         self.volume_slider.slider.valueChanged.connect(self.change_volume)
-
+        self.loops = LoopControls(self.ui.loop_video, self.ui.AB_loop, self.player, self)
         self.fullscreen = FullScreenToggle(self, self.ui.fullscreen)
         # Keyboard shortcuts; 
         # space bar for pause/play
@@ -87,7 +88,7 @@ class MainWindow(QMainWindow):
             Qt.Key.Key_Down: lambda: self.volume_slider.adjust(-1),
             Qt.Key_F: self.fullscreen.toggle,
             Qt.Key.Key_Escape: self.fullscreen.exit,
-            Qt.Key.Key_Q: self.toggle_queue,
+            #Qt.Key.Key_Q: self.toggle_queue,
             Qt.Key.Key_Space: self.ui.pause_play.click,
         })
 
@@ -132,7 +133,7 @@ class MainWindow(QMainWindow):
         self.ui.actionAudio_output_device.triggered.connect(self.change_audio_device)
         self.ui.actionDetect_and_set_BPM.triggered.connect(self.auto_detect_bpm)
         self.ui.actionAuto_detect_BPM.triggered.connect(self.manual_bpm)
-        self.ui.open_loop_queue.clicked.connect(self.ui.queue_panel.show)
+        #self.ui.open_loop_queue.clicked.connect(self.ui.queue_panel.show)
 
     def open_file(self):
         file_path, selected_filter = QFileDialog.getOpenFileName(self)
@@ -153,6 +154,8 @@ class MainWindow(QMainWindow):
         self.bpm = None
         self.beat_times = []
         self.metronome_action.setChecked(False)
+        # loop will reset between files
+        self.loops.reset()
 
         load_media(self.player, file_path)
         self.controls.set_playing(True)
@@ -219,7 +222,7 @@ class MainWindow(QMainWindow):
     def change_speed(self):
         speed, accepted = QInputDialog.getDouble(
             self, "Playback Speed", "Speed:", 
-            self.player.speed, 0.25, 2.0, 2, step=0.25
+            self.player.speed, 0.25, 3.0, 2, step=0.25
         )
         if accepted:
             set_speed(self.player, speed)
@@ -313,7 +316,7 @@ class MainWindow(QMainWindow):
         self.bpm_worker.finished.connect(self.bpm_finished)
 
         self.ui.actionDetect_and_set_BPM.setEnabled(False)
-        self.statusBar().showMessage("Detecting BPM...")
+        self.statusBar().showMessage("Detecting BPM, please wait...")
         self.bpm_worker.start()
 
     def bpm_detected(self, bpm, beat_times):
@@ -405,8 +408,8 @@ class MainWindow(QMainWindow):
         self.player.terminate()
         super().closeEvent(event)
 
-    def toggle_queue(self):
-        self.ui.queue_panel.setVisible(not self.ui.queue_panel.isVisible())
+    #def toggle_queue(self):
+    #    self.ui.queue_panel.setVisible(not self.ui.queue_panel.isVisible())
 
 
 if __name__ == "__main__":
