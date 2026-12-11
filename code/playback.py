@@ -1,5 +1,6 @@
 def load_media(player, file_path, autoplay=True):
     """Load a media file into the mpv player"""
+    """Load a media file into the mpv player"""
     player.pause = not autoplay
     player.play(file_path)
 
@@ -12,15 +13,18 @@ def load_media(player, file_path, autoplay=True):
 
 def set_speed(player, speed):
     """Set the playback speed of the player"""
+    """Set the playback speed of the player"""
     player.speed = speed
 
 
 def set_volume(player, volume):
     """Set the volume of the player"""
+    """Set the volume of the player"""
     player.volume = volume
 
 
 def skip_forward(player, seconds):
+    """Skip forward by a specified number of seconds in the media file"""
     """Skip forward by a specified number of seconds in the media file"""
     current_time = player.time_pos
     duration = player.duration
@@ -34,6 +38,7 @@ def skip_forward(player, seconds):
     new_time = current_time + seconds
 
     # Prevent skipping past the end of the media file
+    # Prevent skipping past the end of the media file
     if new_time > duration:
         new_time = duration
 
@@ -42,6 +47,7 @@ def skip_forward(player, seconds):
 
 def skip_backward(player, seconds):
     """Skip backward by a specified number of seconds in the media file"""
+    """Skip backward by a specified number of seconds in the media file"""
     current_time = player.time_pos
 
     if current_time is None:
@@ -49,6 +55,7 @@ def skip_backward(player, seconds):
 
     new_time = current_time - seconds
 
+    # Prevent skipping to a time before the start of the media file
     # Prevent skipping to a time before the start of the media file
     if new_time < 0:
         new_time = 0

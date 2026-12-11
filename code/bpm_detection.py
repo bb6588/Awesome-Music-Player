@@ -18,6 +18,7 @@ hop_length = 256
 
 def _ffmpeg_executable():
     """Locate the FFmpeg executable, either bundled with the application or in the system PATH."""
+    """Locate the FFmpeg executable, either bundled with the application or in the system PATH."""
     project_dir = Path(__file__).resolve().parent.parent
     if os.name == "nt":
         bundled_path = project_dir / "ffmpeg-windows" / "bin" / "ffmpeg.exe"
@@ -47,6 +48,7 @@ def detect_bpm(file_path):
     """Detect the BPM and beat timestamps of a media file."""
 
     # A temporary directory is used to the extracted audio is automatically deleted
+    # A temporary directory is used to the extracted audio is automatically deleted
     with tempfile.TemporaryDirectory() as folder:
         audio_path = os.path.join(folder, "audio.wav")
 
@@ -67,6 +69,7 @@ def detect_bpm(file_path):
 
         audio, sample_rate = librosa.load(audio_path)
 
+        # Use librosa to detect the tempo (BPM) and beat frames
         # Use librosa to detect the tempo (BPM) and beat frames
         tempo, beat_frames = librosa.beat.beat_track(
             y=audio, sr=sample_rate, hop_length=hop_length)

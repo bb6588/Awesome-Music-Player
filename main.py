@@ -33,9 +33,8 @@ sys.path.insert(0, os.path.join(script_dir, "code"))
 
 
 class MainWindow(QMainWindow):
-    """Connect the media player, user interface, and audio analysis tools."""
-    ended_changed = Signal(
-        object)  # pass true/false signal to indicate if playback has ended
+    # pass true/false signal to indicate if playback has ended
+    ended_changed = Signal(object)
 
     def __init__(self):
         """Initialize the player, interface, application state, and signal connections."""
@@ -184,7 +183,6 @@ class MainWindow(QMainWindow):
     # detect and emit signal when playback has ended (end of file)
     # this function is for mpv to handle end of file signal
     def on_eof_property(self, name, value):
-        """Forward the mpv end-of-file notification to the Qt thread."""
         self.ended_changed.emit(value)
 
     # This function is for Qt to handle end of file signal
@@ -456,11 +454,6 @@ class MainWindow(QMainWindow):
                 return
         self.metronome.stop()
         self.timeline.timer.stop()
-
-        # Free the macOS rendering context before terminating the mpv player.
-        if hasattr(self, "mac_video"):
-            self.mac_video.release_renderer()
-
         self.player.terminate()
         super().closeEvent(event)
 

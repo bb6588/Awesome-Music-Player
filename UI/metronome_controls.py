@@ -10,6 +10,7 @@ class Metronome(QObject):
 
     def __init__(self, parent=None):
         """Initialize the metronome with a sound effect and timer."""
+        """Initialize the metronome with a sound effect and timer."""
         super().__init__(parent)
 
         folder = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -34,9 +35,11 @@ class Metronome(QObject):
 
     def click(self):
         """Play the metronome click sound."""
+        """Play the metronome click sound."""
         self.sound.play()
 
     def start(self, bpm, player, beat_times):
+        """Initialize the metronome with BPM, player, and beat timestamps, and start the timer."""
         """Initialize the metronome with BPM, player, and beat timestamps, and start the timer."""
         self.bpm = bpm
         self.player = player
