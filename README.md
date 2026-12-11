@@ -1,7 +1,5 @@
 # Awesome Music Player (AMP)
 
-# Awesome Music Player (AMP)
-
 ## Setup
 
 ### MAC USERS
