@@ -1,25 +1,24 @@
 import mpv
 import sys
 import time
+from pathlib import Path
 
 sys.path.insert(0, "code")
 
-from playback import load_media, pause_play
+from playback import load_media
 
 player = mpv.MPV(vo="null", volume=40, loop_file="inf")
 
-load_media(player, "/System/Library/Sounds/Glass.aiff")
+file_path = Path(__file__).resolve().parent / "Glass.aiff"
+load_media(player, str(file_path))
 
 time.sleep(3)
-
-pause_play(player)
+player.pause = not player.pause
 print("Paused:", player.pause)
 
 time.sleep(3)
-
-pause_play(player)
+player.pause = not player.pause
 print("Paused:", player.pause)
 
 time.sleep(3)
-
 player.terminate()
