@@ -36,11 +36,11 @@ To launch, go to terminal and submit:
     python main.py
 
 ## Architecture:
-UI -- user interface, playback controls, custom widgets, anything that interacts with the GUI (i.e. pause/play button, scroll playback timeline).
-tools -- features that use python mpv, tools like the metronome and loop feature, these functions can be mapped to GUI buttons (in main.py) but do not require Pyside6 or Qt.
+UI/ user interface, playback controls, custom widgets, anything that interacts with the GUI (i.e. pause/play button, scroll playback timeline).
+tools/ -- features that use python mpv, tools like the metronome and loop feature, these functions can be mapped to GUI buttons (in main.py) but do not require Pyside6 or Qt.
+tests/ -- tests for playback
 main.py -- connects functions to buttons, run script to launch player.
 check_requirements.py -- checks all requirements are satisfied
-tests -- checks the 
 
 Required python packages:
 PySide6
