@@ -35,9 +35,11 @@ from playback import load_media, seek, skip_forward, skip_backward, set_speed, s
 
 
 class MainWindow(QMainWindow):
+    """Connect the media player, user interface, and audio analysis tools."""
     ended_changed = Signal(object) #pass true/false signal to indicate if playback has ended
 
     def __init__(self):
+        """Initialize the player, interface, application state, and signal connections."""
         super().__init__()
 
         # Build main window
@@ -47,6 +49,7 @@ class MainWindow(QMainWindow):
         #hide the loop queue panel, not fully implemented yet
         self.ui.queue_panel.hide()
 
+        # Use native window embedding outside macOS and the rendering API on macOS.
         if hasattr(self.ui, "video_widget") and sys.platform != "darwin":
             self.ui.video_widget.setAttribute(Qt.WA_DontCreateNativeAncestors)
             self.ui.video_widget.setAttribute(Qt.WA_NativeWindow)
@@ -61,6 +64,7 @@ class MainWindow(QMainWindow):
         elif sys.platform == "darwin" and hasattr(self.ui, "video_widget"):
             from UI.mac_video import MacVideoWidget
 
+            # Reuse the same mpv player for all existing playback controls.
             self.mac_video = MacVideoWidget(self.ui.video_widget)
             self.ui.label.hide()
             self.ui.horizontalLayout_2.addWidget(self.mac_video)
@@ -119,6 +123,7 @@ class MainWindow(QMainWindow):
         # This is also where we'd connect buttons to functions; you can add stuff as you write to test, or I can add.
         self.ui.actionFrom_Computer.triggered.connect(self.open_file)
         self.ui.actionFrom_link.triggered.connect(self.open_link)
+        # Track active workers and the analysis state of the currently loaded file.
         self.download_worker = None
         self.bpm_worker = None
         self.key_worker = None
@@ -144,12 +149,14 @@ class MainWindow(QMainWindow):
         #self.ui.open_loop_queue.clicked.connect(self.ui.queue_panel.show)
 
     def open_file(self):
+        """Prompt the user to select a local media file and load it."""
         file_path, selected_filter = QFileDialog.getOpenFileName(self)
 
         if file_path != "":
             self.play_file(file_path)
 
     def open_recent(self, path):
+        """Open a recently used file or remove its entry if it no longer exists."""
         if not os.path.exists(path):
             QMessageBox.warning(self, "File Not Found", f"{path} no longer exists.")
             self.recent.remove(path)
@@ -159,6 +166,7 @@ class MainWindow(QMainWindow):
     def play_file(self, file_path):
         """Single path for loading media, so every route resets state and updates Open Recent."""
         self.media_path = file_path
+        # Clear analysis results from the previous file before starting playback.
         self.bpm = None
         self.beat_times = []
         self.metronome_action.setChecked(False)
@@ -172,10 +180,12 @@ class MainWindow(QMainWindow):
     #detect and emit signal when playback has ended (end of file)
     # this function is for mpv to handle end of file signal
     def on_eof_property(self, name, value):
+         """Forward the mpv end-of-file notification to the Qt thread."""
          self.ended_changed.emit(value)
 
     # This function is for Qt to handle end of file signal
     def on_ended_changed(self, reached):
+        """Update playback controls and timeline when playback ends."""
         # Runs on the Qt thread.
         if reached:
             self.controls.set_ended()
@@ -184,9 +194,11 @@ class MainWindow(QMainWindow):
             self.controls.clear_ended()
 
     def seek_to_position(self, timestamp):
+        """Seek to the timestamp selected on the playback timeline."""
         seek(self.player, timestamp)
 
     def open_link(self):
+        """Prompt for a media URL and start downloading on a separate thread."""
         url, accepted = QInputDialog.getText(
             self, "Import Media", "Enter link:"
         )
@@ -197,6 +209,7 @@ class MainWindow(QMainWindow):
             if url != "":
                 folder = os.path.join(script_dir, "my setlist")
 
+                # Run the download separately so the GUI remains responsive.
                 self.download_worker = DownloadWorker(url, folder)
                 self.download_worker.downloaded.connect(self.download_complete)
                 self.download_worker.failed.connect(self.download_failed)
@@ -206,20 +219,25 @@ class MainWindow(QMainWindow):
                 self.download_worker.start()
 
     def download_complete(self, file_path):
+        """Load the downloaded media and display a completion message."""
         self.play_file(file_path)
         self.statusBar().showMessage("Download complete", 5000)
 
     def download_failed(self, error):
+        """Display an error when media downloading fails."""
         self.statusBar().clearMessage()
         QMessageBox.warning(self, "Download Failed", error)
 
     def download_finished(self):
+        """Re-enable the import action after the download worker finishes."""
         self.ui.actionFrom_link.setEnabled(True)
 
     def forward(self):
+        """Skip forward five seconds."""
         skip_forward(self.player, 5)
 
     def backward(self):
+        """Skip backward five seconds and resume playback if it had ended."""
         current_time = self.player.time_pos
         if current_time is not None and current_time > 0:
             was_ended = self.controls.ended
@@ -228,6 +246,7 @@ class MainWindow(QMainWindow):
                 self.controls.set_playing(True)
 
     def change_speed(self):
+        """Prompt for a playback speed and resynchronize the metronome."""
         speed, accepted = QInputDialog.getDouble(
             self, "Playback Speed", "Speed:", 
             self.player.speed, 0.25, 3.0, 2, step=0.25
@@ -238,9 +257,11 @@ class MainWindow(QMainWindow):
             self.sync_metronome(self.ui.pause_play.isChecked())
 
     def change_volume(self, volume):
+        """Update the media player volume."""
         set_volume(self.player, volume)
 
     def change_audio_device(self):
+        """List available audio devices and apply the selected output."""
         devices = get_audio_devices(self.player)
         device_options = {}
 
@@ -260,9 +281,12 @@ class MainWindow(QMainWindow):
             set_audio_device(self.player, device_name)
 
     def change_beat_mode(self, enabled):
+        """Enable or disable clicking on even-numbered beats only."""
         self.metronome.beats_2_and_4 = enabled
 
     def sync_metronome(self, playing):
+        """Start or stop the metronome based on playback state and BPM settings."""
+        # Only start the metronome when enabled, playback is active, and a BPM is available.
         if playing and self.metronome_action.isChecked() and self.bpm is not None:
             self.metronome.start(
                 self.bpm, self.player, self.beat_times
@@ -271,6 +295,7 @@ class MainWindow(QMainWindow):
             self.metronome.stop()
 
     def toggle_metronome(self, enabled):
+        """Enable or disable the metronome after checking that a BPM is set."""
         if enabled:
             if self.bpm is None:
                 QMessageBox.warning(
@@ -285,6 +310,7 @@ class MainWindow(QMainWindow):
             self.metronome.stop()
 
     def manual_bpm(self):
+        """Set a user-entered BPM and use evenly spaced beats."""
         if self.media_path is None:
             QMessageBox.warning(
                 self, "Manual BPM", "Load media first."
@@ -303,6 +329,7 @@ class MainWindow(QMainWindow):
 
         if accepted:
             self.bpm = bpm
+            # Discard detected timestamps so manual mode uses a regular beat grid.
             self.beat_times = []
             self.sync_metronome(self.ui.pause_play.isChecked())
 
@@ -311,6 +338,7 @@ class MainWindow(QMainWindow):
             )
 
     def auto_detect_bpm(self):
+        """Start a worker thread to detect BPM and beat timestamps."""
         if self.media_path is None:
             QMessageBox.warning(
                 self, "BPM Detection", "Load media first."
@@ -328,6 +356,8 @@ class MainWindow(QMainWindow):
         self.bpm_worker.start()
 
     def bpm_detected(self, bpm, beat_times):
+        """Store detected tempo and beat timestamps for the current media."""
+        # Ignore results if the user has switched to a different media file.
         if self.media_path != self.bpm_worker.file_path:
             return
 
@@ -340,13 +370,16 @@ class MainWindow(QMainWindow):
         )
 
     def bpm_failed(self, error):
+        """Display an error when BPM detection fails."""
         self.statusBar().clearMessage()
         QMessageBox.warning(self, "BPM Detection Failed", error)
 
     def bpm_finished(self):
+        """Re-enable automatic BPM detection after the worker finishes."""
         self.ui.actionDetect_and_set_BPM.setEnabled(True)
 
     def auto_detect_key(self):
+        """Start a worker thread to estimate the musical key."""
         if self.media_path is None:
             QMessageBox.warning(
                 self, "Key Detection", "Load media first."
@@ -364,6 +397,8 @@ class MainWindow(QMainWindow):
         self.key_worker.start()
 
     def key_detected(self, primary_key, secondary_key):
+        """Display the two estimated keys if the analyzed file is still loaded."""
+        # Ignore results if the user has switched to a different media file.
         if self.media_path != self.key_worker.file_path:
             return
 
@@ -378,13 +413,17 @@ class MainWindow(QMainWindow):
         )
 
     def key_failed(self, error):
+        """Display an error when musical key detection fails."""
         self.statusBar().clearMessage()
         QMessageBox.warning(self, "Key Detection Failed", error)
 
     def key_finished(self):
+        """Re-enable key detection after the worker finishes."""
         self.key_action.setEnabled(True)
 
     def closeEvent(self, event):
+        """Prevent closing during active work and release playback resources."""
+        # Let active worker threads finish before shutting down the application.
         if self.key_worker is not None:
             if self.key_worker.isRunning():
                 event.ignore()
@@ -414,6 +453,7 @@ class MainWindow(QMainWindow):
         self.metronome.stop()
         self.timeline.timer.stop()
 
+        # Free the macOS rendering context before terminating the mpv player.
         if hasattr(self, "mac_video"):  
             self.mac_video.release_renderer()
 
@@ -426,6 +466,7 @@ class MainWindow(QMainWindow):
 
 if __name__ == "__main__":
     if sys.platform == "darwin":
+        # Configure the OpenGL context before creating Qt widgets on macOS.
         from PySide6.QtGui import QSurfaceFormat
 
         format = QSurfaceFormat()
