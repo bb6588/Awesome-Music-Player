@@ -1,32 +1,38 @@
-from playback import load_media, seek, skip_forward, skip_backward, set_speed, set_volume, get_audio_devices, set_audio_device
-from UI.loop_controls import LoopControls
-from UI.metronome_controls import Metronome
-from UI.key_worker import KeyWorker
-from UI.bpm_worker import BPMWorker
-from UI.download_worker import DownloadWorker
-from UI.recent_files import RecentFiles
-from UI.shortcuts import Shortcuts, FullScreenToggle
-from UI.fancy_widgets import PausePlaySymbol, Timeline, VolumeSlider
-from UI.ui_main import Ui_MainWindow
-from PySide6.QtWidgets import QApplication, QMainWindow, QFileDialog, QInputDialog, QMessageBox
-from PySide6.QtCore import Qt, Signal
-import mpv
+# autopep8: off
 import os
 import locale
 import sys
+
+# The setup below must run before the imports that follow it, so don't let a
+# formatter move them: add the DLL directory (Windows) and the code folder first.
+if os.name == "nt":
+    os.add_dll_directory(os.path.dirname(os.path.abspath(__file__)))
+script_dir = os.path.dirname(os.path.abspath(__file__))
+os.environ["PATH"] = script_dir + os.pathsep + os.environ["PATH"]
+sys.path.insert(0, os.path.join(script_dir, "code"))
+
+import mpv  # noqa: E402
+from PySide6.QtCore import Qt, Signal  # noqa: E402
+from PySide6.QtWidgets import QApplication, QMainWindow, QFileDialog, QInputDialog, QMessageBox  # noqa: E402
+
+from UI.ui_main import Ui_MainWindow  # noqa: E402
+from UI.fancy_widgets import PausePlaySymbol, Timeline, VolumeSlider  # noqa: E402
+from UI.shortcuts import Shortcuts, FullScreenToggle  # noqa: E402
+from UI.recent_files import RecentFiles  # noqa: E402
+from UI.loop_controls import LoopControls  # noqa: E402
+from UI.download_worker import DownloadWorker  # noqa: E402
+from UI.bpm_worker import BPMWorker  # noqa: E402
+from UI.key_worker import KeyWorker  # noqa: E402
+from UI.metronome_controls import Metronome  # noqa: E402
+from playback import load_media, seek, skip_forward, skip_backward, set_speed, set_volume, get_audio_devices, set_audio_device  # noqa: E402
+# autopep8: on
+
 # This formatting is not beautiful but we need to add dll directory before
 # importing mpv for this to work on windows. Unix should be fine.
 if os.name == "nt":
     os.add_dll_directory(os.path.dirname(os.path.abspath(__file__)))
 script_dir = os.path.dirname(os.path.abspath(__file__))
 os.environ["PATH"] = script_dir + os.pathsep + os.environ["PATH"]
-# If using Windows and you're missing a dll for mpv, the window.show() line will raise an OS error
-# that explains things pretty well. Adding this check so we can say we handled the error.
-# if os.name == "nt":
-#    dll_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "libmpv-2.dll")
-#    if not os.path.exists(dll_path):
-#    raise FileNotFoundError("libmpv-2.dll not found")
-
 
 # Import main window from the compiled Qt Designer ui file
 sys.path.insert(0, os.path.join(script_dir, "code"))
