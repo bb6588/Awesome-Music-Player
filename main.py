@@ -58,6 +58,14 @@ class MainWindow(QMainWindow):
                 hr_seek="yes",
                 audio_pitch_correction="yes",
             )
+        elif sys.platform == "darwin" and hasattr(self.ui, "video_widget"):
+            from UI.mac_video import MacVideoWidget
+
+            self.mac_video = MacVideoWidget(self.ui.video_widget)
+            self.ui.label.hide()
+            self.ui.horizontalLayout_2.addWidget(self.mac_video)
+            self.player = self.mac_video.player
+
         else:
             # Audio-only fallback for testing
             self.player = mpv.MPV(
@@ -405,6 +413,10 @@ class MainWindow(QMainWindow):
                 return
         self.metronome.stop()
         self.timeline.timer.stop()
+
+        if hasattr(self, "mac_video"):  
+            self.mac_video.release_renderer()
+
         self.player.terminate()
         super().closeEvent(event)
 
@@ -413,6 +425,14 @@ class MainWindow(QMainWindow):
 
 
 if __name__ == "__main__":
+    if sys.platform == "darwin":
+        from PySide6.QtGui import QSurfaceFormat
+
+        format = QSurfaceFormat()
+        format.setVersion(3, 2)
+        format.setProfile(QSurfaceFormat.OpenGLContextProfile.CoreProfile)
+        QSurfaceFormat.setDefaultFormat(format)
+
     app = QApplication(sys.argv)
     # mpv requires C numeric locale, which is different from what Qt (used to make GUI) sets by default
     locale.setlocale(locale.LC_NUMERIC, "C")
