@@ -24,7 +24,8 @@ results = []
 
 def report(ok, label, detail=""):
     results.append(ok)
-    print(f"[{' OK ' if ok else 'FAIL'}] {label}" + (f" - {detail}" if detail else ""))
+    print(f"[{' OK ' if ok else 'FAIL'}] {label}" +
+          (f" - {detail}" if detail else ""))
     return ok
 
 
@@ -51,7 +52,8 @@ def check_ffmpeg():
     if not path.is_file():
         report(False, f"ffmpeg at {rel}", "not found")
     elif not IS_WIN and not os.access(path, os.X_OK):
-        report(False, f"ffmpeg at {rel}", f'not executable; run: chmod +x "{path}"')
+        report(False, f"ffmpeg at {rel}",
+               f'not executable; run: chmod +x "{path}"')
     else:
         report(True, f"ffmpeg at {rel}")
 
@@ -69,13 +71,38 @@ def check_libmpv_windows():
                 z.extract("libmpv-2.dll", ROOT)
             detail = "extracted from libmpv-2.zip"
         except (OSError, zipfile.BadZipFile, KeyError) as e:
-            report(False, "libmpv-2.dll", f"missing, and extraction from libmpv-2.zip failed: {e}")
+            report(False, "libmpv-2.dll",
+                   f"missing, and extraction from libmpv-2.zip failed: {e}")
             return
 
     # Python 3.8+ doesn't search the CWD for DLLs; make the root discoverable
     os.environ["PATH"] = str(ROOT) + os.pathsep + os.environ.get("PATH", "")
     os.add_dll_directory(str(ROOT))
     report(True, "libmpv-2.dll", detail)
+
+
+def check_ffmpeg_windows():
+    """Only necessary on windows. This folder was also over 100 mb so we zipped it.
+    Check for the ffmpeg-windows folder in the project root. If not found, extract it from the
+    bundled ffmpeg-windows.zip."""
+    folder = ROOT / "ffmpeg-windows"
+    detail = ""
+
+    if not folder.is_dir():
+        try:
+            with zipfile.ZipFile(ROOT / "ffmpeg-windows.zip") as z:
+                # Handle both zip layouts: with or without a top-level "ffmpeg-windows/" folder
+                has_top_folder = all(
+                    n.split("/", 1)[0] == "ffmpeg-windows" for n in z.namelist()
+                )
+                z.extractall(ROOT if has_top_folder else folder)
+            detail = "extracted from ffmpeg-windows.zip"
+        except (OSError, zipfile.BadZipFile) as e:
+            report(False, "ffmpeg-windows",
+                   f"missing, and extraction from ffmpeg-windows.zip failed: {e}")
+            return
+
+    report(True, "ffmpeg-windows", detail)
 
 
 def check_packages():
@@ -99,19 +126,22 @@ def check_packages():
                     hint = " (try: brew install mpv)"
                 elif not IS_WIN:
                     hint = " (install libmpv, e.g. apt install libmpv2)"
-            report(False, f"Package {pip_name}", f"import failed: {type(e).__name__}: {e}{hint}")
+            report(False, f"Package {pip_name}",
+                   f"import failed: {type(e).__name__}: {e}{hint}")
 
     if missing:
-        print(f'\n  Install missing packages with:\n    "{sys.executable}" -m pip install {" ".join(missing)}\n')
+        print(
+            f'\n  Install missing packages with:\n    "{sys.executable}" -m pip install {" ".join(missing)}\n')
 
 
 def main():
     print(f"Checking project in: {ROOT}\n")
     check_python()
     check_main()
-    check_ffmpeg()
     if IS_WIN:
         check_libmpv_windows()   # must run before check_packages imports mpv
+        check_ffmpeg_windows()
+    check_ffmpeg()
     check_packages()
 
     ok = all(results)
